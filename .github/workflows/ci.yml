@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [ '**' ]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: rustfmt
+        run: cargo fmt --check
+
+      - name: clippy (PC, with the tests)
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+
+      # As the board's programs build it: with `log` (mseq_rt) and without (mseq_link's server).
+      - name: clippy (board)
+        run: |
+          cargo clippy --locked --target thumbv7em-none-eabihf -- -D warnings
+          cargo clippy --locked --target thumbv7em-none-eabihf --all-features -- -D warnings
+
+      - name: test
+        run: cargo test --locked --all-features
+
+      - name: doc
+        run: cargo doc --locked --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+      # Packages the crate and builds it as crates.io will.
+      - name: package
+        run: cargo package --locked

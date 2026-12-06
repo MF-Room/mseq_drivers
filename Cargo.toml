@@ -1,0 +1,26 @@
+[package]
+name = "mseq_drivers"
+version = "0.1.0"
+edition = "2024"
+authors = ["Julien Eudine <julien@eudine.fr>", "Marius Debussche <marius.debussche@gmail.com>"]
+description = "Drivers for the chips of the MSeq board: its OLED's SSD1309, the I2C bus to it, and its W25Q16JV NOR flash."
+license = "LGPL-2.1-only"
+readme = "README.md"
+repository = "https://github.com/MF-Room/mseq_drivers"
+keywords = ["ssd1309", "w25q16jv", "oled", "nor-flash", "embedded-hal"]
+categories = ["embedded", "hardware-support", "no-std"]
+exclude = ["/.github", "/Makefile", "/rust-toolchain.toml"]
+
+[features]
+# The NOR driver's logs, as `log` records.
+log = ["dep:log"]
+
+[dependencies]
+embedded-hal = "1.0.0"
+embedded-storage = "0.3.2"
+# The canvas and its font.
+embedded-graphics = "0.8.2"
+log = { version = "0.4.35", default-features = false, optional = true }
+
+[package.metadata.docs.rs]
+all-features = true
