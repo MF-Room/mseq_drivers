@@ -61,4 +61,9 @@ make test  # the tests, on the PC, against fakes of the chips
 
 ## License
 
-LGPL-2.1-only, as mseq_rt.
+Licensed under the GNU Lesser General Public License, version 2.1 only (`LGPL-2.1-only`). See
+[LICENSE](LICENSE).
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in
+mseq_drivers by you shall be licensed as LGPL-2.1-only, without any additional terms or
+conditions.
