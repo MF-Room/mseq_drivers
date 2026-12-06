@@ -6,54 +6,33 @@
 [![License: LGPL v2.1](https://img.shields.io/badge/License-LGPL_v2.1-blue.svg)](LICENSE)
 
 Drivers for the chips of the MSeq board, generic over the
-[embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits. Two programs on the board share
-them:
-- its kernel, [mseq_rt](https://github.com/MF-Room/mseq_rt), which runs the board's apps;
-- the server that [mseq_link](https://github.com/MF-Room/mseq_link) loads into its RAM, to write
-  the board's flashes over USB.
+[embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits, with no HAL. The board's
+kernel, [mseq_rt](https://github.com/MF-Room/mseq_rt), and the server that
+[mseq_link](https://github.com/MF-Room/mseq_link) loads into its RAM share them.
 
-| Module | What it does | Chip |
+## API
+
+| Chip | API | What it does |
 |---|---|---|
-| `ssd1309` | Initializes the OLED module and shows frames on it, writing only the bytes that changed | SSD1309, on the HS242L03B2C01 module (128 × 64) plugged into the I2C header J1 |
-| `i2c` | Checks that the module is there, and frees the bus when a reset cut a transfer | The same, before the I2C peripheral takes the lines |
-| `canvas` | The frame, as an embedded-graphics `DrawTarget`, and lines of text in the 6 × 10 font | |
-| `w25q16jv` | The 2 MiB NOR flash, as embedded-storage's `NorFlash` | W25Q16JV (U7), on SPI |
-
-The crate depends on no HAL. On the board, the code that uses it does two things:
-- it sets the pins up;
-- it hands the drivers the HAL's I2C, SPI device and delay.
-
-## The screen after a reset
-
-The MCU's reset, from the board's RESET button, doesn't reset the OLED module. If the reset lands
-in the middle of a transfer, the module goes on sending the bit it was at, and holds SDA low until
-SCL clocks that bit out. The I2C peripheral then sees a busy bus, and the screen stays blank until
-the board is switched off and on.
-
-`i2c::free_bus` clocks SCL until the module lets go of SDA, at most 9 times, then sends a STOP.
-Call it before handing the lines to the I2C peripheral. With stm32f4xx-hal, on the board's PB6
-(SCL) and PB7 (SDA):
+| OLED, SSD1309 | `ssd1309::Ssd1309::new(i2c)` | Finds the module at 0x3C or 0x3D, initializes it, blanks it |
+| | `.show(&frame)` | Writes the bytes of the frame that changed, and returns how many |
+| | `canvas::Canvas` | The 128 × 64 frame, as an embedded-graphics `DrawTarget` |
+| | `.draw_lines(lines)` | Text: up to 6 lines of 21 characters, in the 6 × 10 font |
+| | `i2c::free_bus(&mut scl, &mut sda, &mut delay)` | Before I2C takes the lines: checks that the module is there, and frees the bus if a reset cut a transfer, which would leave the screen blank |
+| NOR flash, W25Q16JV | `w25q16jv::W25q16jv::new(spi, &mut delay)` | Wakes the chip, checks its JEDEC ID, clears its write protection |
+| | `NorFlash`, `ReadNorFlash` | embedded-storage's: reads and writes of any length, erases by 4 KiB sector |
 
 ```rust,ignore
-// Open drain, released, against pull-downs: without the module, nothing pulls the lines up.
-let mut scl = pb6.into_open_drain_output_in_state(PinState::High).internal_resistor(Pull::Down);
-let mut sda = pb7.into_open_drain_output_in_state(PinState::High).internal_resistor(Pull::Down);
-match mseq_drivers::i2c::free_bus(&mut scl, &mut sda, &mut delay) {
-    Ok(clocks) => {
-        // Freed after `clocks` clocks, 0 if the bus was idle: hand the lines to I2C1.
-        let scl = scl.into_alternate::<4>().set_open_drain().internal_resistor(Pull::None);
-        let sda = sda.into_alternate::<4>().set_open_drain().internal_resistor(Pull::None);
-        let panel = Ssd1309::new(I2c::new(i2c1, (scl, sda), 400.kHz(), &mut rcc));
-    }
-    // No module, or a line held low: the HAL's I2C would wait on the bus forever.
-    Err(NotIdle { scl_high, sda_high }) => {}
-}
+let mut panel = Ssd1309::new(i2c)?;
+let mut canvas = Canvas::new();
+canvas.draw_lines(["mseq", "Playing"]);
+panel.show(canvas.frame())?;
+
+let mut nor = W25q16jv::new(spi, &mut delay)?;
+nor.write(0, b"objects")?;
 ```
 
-## Features
-
-`log` turns on the NOR driver's logs, under the `store` target: the chip's JEDEC ID, and the write
-protection it clears. It is off by default.
+The `log` feature turns on the NOR driver's logs, under the `store` target.
 
 ## Development
 
