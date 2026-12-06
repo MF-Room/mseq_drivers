@@ -26,13 +26,13 @@ jobs:
         run: cargo fmt --check
 
       - name: clippy (PC, with the tests)
-        run: cargo clippy --locked --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings -D missing_docs
 
       # As the board's programs build it: with `log` (mseq_rt) and without (mseq_link's server).
       - name: clippy (board)
         run: |
-          cargo clippy --locked --target thumbv7em-none-eabihf -- -D warnings
-          cargo clippy --locked --target thumbv7em-none-eabihf --all-features -- -D warnings
+          cargo clippy --locked --target thumbv7em-none-eabihf -- -D warnings -D missing_docs
+          cargo clippy --locked --target thumbv7em-none-eabihf --all-features -- -D warnings -D missing_docs
 
       - name: test
         run: cargo test --locked --all-features

@@ -4,9 +4,9 @@ TARGET = thumbv7em-none-eabihf
 
 lint:
 	cargo fmt --check
-	cargo clippy --all-targets --all-features -- -D warnings
-	cargo clippy --target $(TARGET) -- -D warnings
-	cargo clippy --target $(TARGET) --all-features -- -D warnings
+	cargo clippy --all-targets --all-features -- -D warnings -D missing_docs
+	cargo clippy --target $(TARGET) -- -D warnings -D missing_docs
+	cargo clippy --target $(TARGET) --all-features -- -D warnings -D missing_docs
 
 test:
 	cargo test --all-features

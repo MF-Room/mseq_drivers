@@ -5,10 +5,8 @@
 [![CI](https://github.com/MF-Room/mseq_drivers/actions/workflows/ci.yml/badge.svg)](https://github.com/MF-Room/mseq_drivers/actions/workflows/ci.yml)
 [![License: LGPL v2.1](https://img.shields.io/badge/License-LGPL_v2.1-blue.svg)](LICENSE)
 
-Drivers for the chips of the MSeq board, generic over the
-[embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits. The board's kernel,
-[mseq_rt](https://github.com/MF-Room/mseq_rt), and the server that
-[mseq_link](https://github.com/MF-Room/mseq_link) loads into its RAM share them.
+Drivers for the chips of the [MSeq board](https://github.com/MF-Room/mseq_pcb), generic over the
+[embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits.
 
 ## API
 

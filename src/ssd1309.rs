@@ -44,13 +44,16 @@ const INIT: &[u8] = &[
     0xD9, 0x82, 0xDB, 0x34, 0xA4, 0xA6,
 ];
 
+/// What [`Ssd1309::new`] fails with.
 #[derive(Debug)]
 pub enum Error<E> {
     /// Nothing answered at either address.
     NotFound,
+    /// A transfer failed.
     I2c(E),
 }
 
+/// The OLED module's controller, at the address it answered at.
 pub struct Ssd1309<I> {
     i2c: I,
     address: u8,

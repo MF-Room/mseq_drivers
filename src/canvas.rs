@@ -22,6 +22,7 @@ pub const COLUMNS: usize = WIDTH / 6;
 /// The lines of text the screen shows, at most.
 pub const LINES: usize = HEIGHT / LINE_HEIGHT;
 
+/// The screen's image, to draw on.
 pub struct Canvas {
     frame: Frame,
 }
@@ -34,6 +35,7 @@ impl Canvas {
         }
     }
 
+    /// The image, for [`Ssd1309::show`](crate::ssd1309::Ssd1309::show).
     pub fn frame(&self) -> &Frame {
         &self.frame
     }

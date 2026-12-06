@@ -6,8 +6,8 @@
 //! holds SDA low for it until SCL clocks it out. The MCU's I2C peripheral then sees a busy bus,
 //! and the screen stays blank until the board is switched off and on.
 //!
-//! The HAL's I2C usually waits on the bus without a timeout: the board's code calls [`free_bus`]
-//! before it hands the lines over to the peripheral, and runs without a screen on [`NotIdle`].
+//! An I2C peripheral usually waits for a busy bus without a timeout: call [`free_bus`] before you
+//! hand it the lines, and run without a screen on [`NotIdle`].
 
 use core::convert::Infallible;
 
@@ -26,7 +26,9 @@ const SETTLE_US: u32 = 10;
 /// them down.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NotIdle {
+    /// SCL read high.
     pub scl_high: bool,
+    /// SDA read high.
     pub sda_high: bool,
 }
 

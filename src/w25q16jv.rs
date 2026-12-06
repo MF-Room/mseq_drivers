@@ -1,6 +1,6 @@
 //! Blocking driver for the Winbond W25Q16JV, the 2 MiB SPI NOR flash of the MSeq PCB (U7), as
-//! the `NorFlash` that objshelf's NOR backend needs: reads and writes of any length at any address,
-//! erases by 4 KiB sector.
+//! the `NorFlash` that [objshelf](https://crates.io/crates/objshelf)'s NOR backend needs: reads
+//! and writes of any length at any address, erases by 4 KiB sector.
 //!
 //! Commands from the datasheet, revision F. With the `log` feature, logs what it finds and does
 //! as the `store` target.
@@ -41,10 +41,14 @@ const CAPACITY: usize = 2 * 1024 * 1024;
 /// Erases each sector is rated for, at least.
 pub const ENDURANCE: u32 = 100_000;
 
+/// What the driver's calls fail with.
 #[derive(Debug)]
 pub enum Error<E> {
+    /// A transfer failed.
     Spi(E),
+    /// An erase's bounds are not on a 4 KiB sector's.
     NotAligned,
+    /// Past the chip's 2 MiB, or an erase that ends before it starts.
     OutOfBounds,
     /// The JEDEC ID read is not a W25Q16JV's.
     UnexpectedId([u8; 3]),
@@ -72,6 +76,7 @@ impl<E> From<NorFlashErrorKind> for Error<E> {
     }
 }
 
+/// The NOR flash, on its SPI device.
 pub struct W25q16jv<S> {
     spi: S,
     jedec_id: [u8; 3],
