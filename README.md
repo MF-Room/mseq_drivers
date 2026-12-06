@@ -1,6 +1,9 @@
 # mseq_drivers
 
+[![crates.io](https://img.shields.io/crates/v/mseq_drivers.svg)](https://crates.io/crates/mseq_drivers)
+[![docs.rs](https://img.shields.io/docsrs/mseq_drivers)](https://docs.rs/mseq_drivers)
 [![CI](https://github.com/MF-Room/mseq_drivers/actions/workflows/ci.yml/badge.svg)](https://github.com/MF-Room/mseq_drivers/actions/workflows/ci.yml)
+[![License: LGPL v2.1](https://img.shields.io/badge/License-LGPL_v2.1-blue.svg)](LICENSE)
 
 Drivers for the chips of the MSeq board, generic over the
 [embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits. Two programs on the board share
