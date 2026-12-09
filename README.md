@@ -8,6 +8,10 @@
 Drivers for the chips of the [MSeq board](https://github.com/MF-Room/mseq_pcb), generic over the
 [embedded-hal](https://crates.io/crates/embedded-hal) 1.0 traits.
 
+They are the ones of [mseq_rt](https://github.com/MF-Room/mseq_rt), which runs MIDI sequencers on
+the board, and of [mseq_link](https://github.com/MF-Room/mseq_link), which programs the board
+through its USB-C port. To write an app for the board, start there.
+
 ## API
 
 | Chip | API | What it does |
