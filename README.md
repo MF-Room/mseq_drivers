@@ -1,4 +1,4 @@
-# mseq_drivers
+# MSeq Drivers
 
 [![crates.io](https://img.shields.io/crates/v/mseq_drivers.svg)](https://crates.io/crates/mseq_drivers)
 [![docs.rs](https://img.shields.io/docsrs/mseq_drivers)](https://docs.rs/mseq_drivers)
